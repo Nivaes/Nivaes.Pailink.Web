@@ -14,33 +14,41 @@ internal static class Program
 
     static async Task Main(string[] args)
     {
-        var root = Directory.GetCurrentDirectory();
+        var builder = DistributedApplication.CreateBuilder(args);
+        builder.GenerateImage("web");
 
-        var app = DistributedApplication.CreateBuilder(new DistributedApplicationOptions
-        {
-            ProjectDirectory = Path.Combine(root, "Orchestration", "Nivaes.Pailink.AppHost"),
-            DisableDashboard = true
-        });
+        builder.Build().Run();
 
-        var www = app.GenerateImage("www").Resource;
+        //var root = Directory.GetCurrentDirectory();
+        //GenerateImage(root, "Web");
 
-        var build = www.Annotations.OfType<DockerfileBuildAnnotation>().Single();
+        //var app = DistributedApplication.CreateBuilder(new DistributedApplicationOptions
+        //{
+        //    ProjectDirectory = Path.Combine(root, "Orchestration", "Nivaes.Pailink.AppHost"),
+        //    DisableDashboard = true
+        //});
 
-        var generate = build.DockerfileFactory ?? throw new InvalidOperationException("Falta WithDockerfileBuilder para www.");
+        //var www = app.GenerateImage("www");
+        //app.Build();
 
-        await using var services = app.Services.BuildServiceProvider();
+        //var build = www.Resource.Annotations.OfType<DockerfileBuildAnnotation>().Single();
 
-        var text = await generate(new DockerfileFactoryContext
-        {
-            Resource = www,
-            Services = services,
-            CancellationToken = CancellationToken.None
-        });
 
-        if (string.IsNullOrWhiteSpace(text))
-            throw new InvalidOperationException("Dockerfile empty.");
+        //var generate = build.DockerfileFactory ?? throw new InvalidOperationException("Falta WithDockerfileBuilder para www.");
 
-        await File.WriteAllTextAsync("Dockerfile", text);
+        //await using var services = app.Services.BuildServiceProvider();
+
+        //var text = await generate(new DockerfileFactoryContext
+        //{
+        //    Resource = www,
+        //    Services = services,
+        //    CancellationToken = CancellationToken.None
+        //});
+
+        //if (string.IsNullOrWhiteSpace(text))
+        //    throw new InvalidOperationException("Dockerfile empty.");
+
+        //await File.WriteAllTextAsync("Dockerfile", text);
 
         Console.WriteLine($"Create image {Image}:{Tag}");
     }
