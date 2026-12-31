@@ -1,6 +1,8 @@
 ﻿using System.Text.Json;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Docker.Resources.ServiceNodes;
+using Google.Protobuf.WellKnownTypes;
 using Microsoft.Extensions.DependencyInjection;
 internal static class Program
 {
@@ -14,43 +16,50 @@ internal static class Program
 
     static async Task Main(string[] args)
     {
+        using var cts = new CancellationTokenSource();
+
         var builder = DistributedApplication.CreateBuilder(args);
-        builder.GenerateImage("web");
 
-        builder.Build().Run();
+        var web = builder.GenerateImage("web");
 
-        //var root = Directory.GetCurrentDirectory();
-        //GenerateImage(root, "Web");
+        await using var app = builder.Build();
 
-        //var app = DistributedApplication.CreateBuilder(new DistributedApplicationOptions
-        //{
-        //    ProjectDirectory = Path.Combine(root, "Orchestration", "Nivaes.Pailink.AppHost"),
-        //    DisableDashboard = true
-        //});
+        var loggerService = app.Services
+            .GetRequiredService<ResourceLoggerService>();
 
-        //var www = app.GenerateImage("www");
-        //app.Build();
+        var notificationService = app.Services
+            .GetRequiredService<ResourceNotificationService>();
 
-        //var build = www.Resource.Annotations.OfType<DockerfileBuildAnnotation>().Single();
+        var logsTask = WatchLogsAsync(
+            loggerService,
+            web.Resource.Name,
+            cts.Token);
 
+        try
+        {
+            await app.StartAsync(cts.Token);
 
-        //var generate = build.DockerfileFactory ?? throw new InvalidOperationException("Falta WithDockerfileBuilder para www.");
+            await notificationService.WaitForResourceAsync(
+                web.Resource.Name,
+                KnownResourceStates.Running,
+                cts.Token);
 
-        //await using var services = app.Services.BuildServiceProvider();
+            Console.WriteLine($"Create image {Image}:{Tag}");
+        }
+        finally
+        {
+            await cts.CancelAsync();
 
-        //var text = await generate(new DockerfileFactoryContext
-        //{
-        //    Resource = www,
-        //    Services = services,
-        //    CancellationToken = CancellationToken.None
-        //});
+            try
+            {
+                await logsTask;
+            }
+            catch (OperationCanceledException)
+            {
+            }
 
-        //if (string.IsNullOrWhiteSpace(text))
-        //    throw new InvalidOperationException("Dockerfile empty.");
-
-        //await File.WriteAllTextAsync("Dockerfile", text);
-
-        Console.WriteLine($"Create image {Image}:{Tag}");
+            await app.StopAsync();
+        }
     }
 
     private static DockerfileBaseImageAnnotation Images(IResource resource) =>
@@ -165,5 +174,21 @@ internal static class Program
         }
 
         throw new FileNotFoundException("File global.json not found.");
+    }
+
+    private static async Task WatchLogsAsync(
+        ResourceLoggerService loggerService,
+        string resourceName,
+        CancellationToken cancellationToken)
+    {
+        await foreach (var batch in loggerService
+            .WatchAsync(resourceName)
+            .WithCancellation(cancellationToken))
+        {
+            foreach (var log in batch)
+            {
+                Console.WriteLine(log.Content);
+            }
+        }
     }
 }
