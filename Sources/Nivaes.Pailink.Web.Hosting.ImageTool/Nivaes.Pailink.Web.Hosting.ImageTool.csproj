@@ -9,7 +9,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\Sources\Web\Nivaes.Pailink.Web.Hosting\Nivaes.Pailink.Web.Hosting.csproj" />
+		<PackageReference Include="Aspire.Hosting" />
 	</ItemGroup>
-
+	
 </Project>

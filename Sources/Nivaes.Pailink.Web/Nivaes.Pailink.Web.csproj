@@ -14,7 +14,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Servers\Nivaes.Pailink.AspNetCore.Services\Nivaes.Pailink.AspNetCore.Services.csproj" />
+		<ProjectReference Include="..\Nivaes.Pailink.Web.AspNetCore.Services\Nivaes.Pailink.Web.AspNetCore.Services.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
