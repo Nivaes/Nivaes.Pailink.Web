@@ -1,0 +1,27 @@
+﻿@page 
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer T
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero">
+
+    <div class="hero-text">
+        <h1>@T["HeroTitle"]</h1>
+        <p>@T["HeroSubtitle"]</p>
+
+        <a class="btn btn-primary btn-lg">@T["StartFree"]</a>
+        <a class="btn btn-outline-primary btn-lg">@T["WatchDemo"]</a>
+    </div>
+
+    <div class="devices">
+
+        <img src="/img/laptop.png" class="device laptop" alt="Web app" />
+        <img src="/img/tablet.png" class="device tablet" alt="Tablet app" />
+        <img src="/img/phone.png" class="device phone" alt="Mobile app" />
+
+    </div>
+
+</section>

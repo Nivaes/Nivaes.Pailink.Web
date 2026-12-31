@@ -1,0 +1,87 @@
+﻿<Project>
+	<!--<PropertyGroup>
+		<Copyright>Copyright (c) Nivaes Systems S.L.</Copyright>
+		<PackageProjectUrl>https://github.com/Nivaes</PackageProjectUrl>
+		<Authors>Nivaes Systems</Authors>
+		<Owners>Nivaes</Owners>
+		<PackageReleaseNotes>https://www.nivaes.com</PackageReleaseNotes>
+		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+		<Product>$(AssemblyName) ($(TargetFramework))</Product>
+	</PropertyGroup>-->
+
+	<PropertyGroup>
+		<NoWarn>$(NoWarn);NU1507;1591</NoWarn>
+
+		<!--<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>-->
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<_SupportedOSPlatformMacOSVersion>13.0</_SupportedOSPlatformMacOSVersion>
+
+		<_SupportedOSPlatformiOSVersion>15.8</_SupportedOSPlatformiOSVersion>
+		<_TargetPlatformiOSVersion>27.2</_TargetPlatformiOSVersion>
+
+		<_SupportedOSPlatformMacCatalystVersion>15.0</_SupportedOSPlatformMacCatalystVersion>
+		<_TargetPlatformMacCatalystVersion>27.2</_TargetPlatformMacCatalystVersion>
+
+		<_SupportedOSPlatformTvOSVersion>15.8</_SupportedOSPlatformTvOSVersion>
+		<_TargetPlatformTvOSVersion>26.0</_TargetPlatformTvOSVersion>
+
+		<_SupportedOSPlatformAndroidVersion>24</_SupportedOSPlatformAndroidVersion>
+
+		<_TargetPlatformWindowsMinVersion>10.0.17763.0</_TargetPlatformWindowsMinVersion>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<_CommonTarget>net11.0</_CommonTarget>
+		<_CommonTargets>net11.0</_CommonTargets>
+		<_AndroidTarget>net11.0-android</_AndroidTarget>
+		<_AndroidTargets>net11.0-android</_AndroidTargets>
+		<_iOSTarget>net11.0-ios</_iOSTarget>
+		<_iOSTargets>net11.0-ios</_iOSTargets>
+		<_MacCatalystTarget>net11.0-maccatalyst</_MacCatalystTarget>
+		<_MacCatalystTargets>net11.0-maccatalyst</_MacCatalystTargets>
+		<_MacOSTarget>net11.0-macos</_MacOSTarget>
+		<_MacOSTargets>net11.0-macos</_MacOSTargets>
+		<_TvOSTarget>net11.0-tvos</_TvOSTarget>
+		<_TvOSTargets>net11.0-tvos</_TvOSTargets>
+		<_WindowsTarget>net11.0-windows10.0.26100.0</_WindowsTarget>
+		<_WindowsTargets>net11.0-windows10.0.26100.0</_WindowsTargets>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<IncludeSymbols>true</IncludeSymbols>
+		<Nullable>enable</Nullable>
+		<NeutralLanguage>en</NeutralLanguage>
+
+		<ImplicitUsings>true</ImplicitUsings> 
+
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='Debug'">
+		<DebugType>portable</DebugType>
+		<Optimize>false</Optimize>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)'=='Release'">
+		<DebugType>portable</DebugType>
+		<Optimize>true</Optimize>
+	</PropertyGroup>
+	
+	<PropertyGroup>
+		<EnablePackageValidation>true</EnablePackageValidation>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<IsTestProject>$(MSBuildProjectName.Contains('UnitTest'))</IsTestProject>
+		<IsBenchmarksProject>$(MSBuildProjectName.Contains('Benchmarks'))</IsBenchmarksProject>
+		<IsSampleProject>$(MSBuildProjectName.Contains('Sample'))</IsSampleProject>
+
+		<GenerateDocumentationFile Condition=" '$(Configuration)' == 'Release' ">true</GenerateDocumentationFile>
+		<!--<GeneratePackageOnBuild Condition=" '$(Configuration)' == 'Release' and '$(IsTestProject)' != 'true' and '$(IsBenchmarksProject)' != 'true' and '$(IsSampleProject)' != 'true'">true</GeneratePackageOnBuild>-->
+	</PropertyGroup>
+
+</Project>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="720" height="220" viewBox="0 0 720 220"
+     xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <!-- Gradiente corporativo -->
+    <linearGradient id="gradSpeech" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A486D"/>
+      <stop offset="55%" stop-color="#2FB7A3"/>
+      <stop offset="100%" stop-color="#8CA34A"/>
+    </linearGradient>
+
+     <linearGradient id="gradLink" x1="0%" y1="100%" x2="100%" y2="0%">
+      <!-- <stop offset="0%" stop-color="#0A486D"/> -->
+      <stop offset="0%" stop-color="#246579"/>
+      <stop offset="35%" stop-color="#2FB7A3"/>
+      <stop offset="100%" stop-color="#7d963a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icono conversación + educación -->
+  <g transform="translate(10,10)">
+
+    <!-- Burbuja principal -->
+    <path d="
+      M100 20
+      C45 20 10 55 10 95
+      C10 135 45 170 100 170
+      C120 170 140 165 155 155
+      L185 175
+      L175 145
+      C190 130 200 115 200 95
+      C200 55 165 20 100 20 Z"
+      fill="url(#gradSpeech)"/>
+
+    <!-- Cabeza -->
+    <circle cx="100" cy="80" r="22" fill="#FFFFFF"/>
+
+    <!-- Cuerpo -->
+    <path d="M65 140 C65 110 135 110 135 140 Z"
+          fill="#FFFFFF"/>
+
+    <!-- Birrete -->
+    <polygon points="70,55 130,55 150,40 90,40"
+             fill="#0A486D"/>
+    <rect x="95" y="40" width="10" height="15"
+          fill="#0A486D"/>
+
+    <!-- Borla -->
+    <line x1="105" y1="55" x2="105" y2="70"
+          stroke="#0A486D" stroke-width="2"/>
+    <!-- <circle cx="105" cy="72" r="3"
+            fill="#0A486D"/> -->
+
+    <!-- Burbuja pequeña -->
+    <circle cx="170" cy="75" r="12"
+            fill="#73A7C2"/>
+  </g>
+
+  <!-- Texto PaiLink -->
+  <g font-family="Segoe UI, Roboto, Arial, sans-serif"
+     font-weight="700" font-size="96">
+
+    <text x="240" y="125" fill="#0a146d">Pai</text>
+
+    <text x="385" y="125" fill="url(#gradLink)">Link</text>
+
+    <!-- Punto naranja de la i -->
+    <circle cx="362" cy="62" r="9" fill="#FF8A00"/>
+  </g>
+
+</svg>

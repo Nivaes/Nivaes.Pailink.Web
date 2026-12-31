@@ -1,0 +1,47 @@
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Features"
+msgstr "Funciones"
+
+msgid "Privacy"
+msgstr "Privacidad"
+
+msgid "HeroTitle"
+msgstr "Gestiona todo desde una sola app"
+
+msgid "HeroSubtitle"
+msgstr "Accede desde web, móvil o tablet y aumenta tu productividad."
+
+msgid "StartFree"
+msgstr "Empezar gratis"
+
+msgid "WatchDemo"
+msgstr "Ver demo"
+
+msgid "FeaturesTitle"
+msgstr "Funciones principales"
+
+msgid "Feature1Title"
+msgstr "Panel en tiempo real"
+
+msgid "Feature1Desc"
+msgstr "Controla tus datos al instante desde cualquier dispositivo."
+
+msgid "Feature2Title"
+msgstr "Automatización"
+
+msgid "Feature2Desc"
+msgstr "Reduce tareas repetitivas y ahorra tiempo."
+
+msgid "Feature3Title"
+msgstr "Seguridad empresarial"
+
+msgid "Feature3Desc"
+msgstr "Tus datos están protegidos con seguridad avanzada."
+
+msgid "FinalCTA"
+msgstr "Empieza hoy mismo"

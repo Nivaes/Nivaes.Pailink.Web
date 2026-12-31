@@ -1,0 +1,47 @@
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Features"
+msgstr "Fonctionnalités"
+
+msgid "Privacy"
+msgstr "Confidentialité"
+
+msgid "HeroTitle"
+msgstr "Gérez tout depuis une seule application"
+
+msgid "HeroSubtitle"
+msgstr "Accédez depuis le web, mobile ou tablette et boostez votre productivité."
+
+msgid "StartFree"
+msgstr "Commencer gratuitement"
+
+msgid "WatchDemo"
+msgstr "Voir la démo"
+
+msgid "FeaturesTitle"
+msgstr "Fonctionnalités principales"
+
+msgid "Feature1Title"
+msgstr "Tableau de bord en temps réel"
+
+msgid "Feature1Desc"
+msgstr "Suivez vos données instantanément depuis n'importe quel appareil."
+
+msgid "Feature2Title"
+msgstr "Automatisation"
+
+msgid "Feature2Desc"
+msgstr "Réduisez les tâches répétitives et gagnez du temps."
+
+msgid "Feature3Title"
+msgstr "Sécurité d'entreprise"
+
+msgid "Feature3Desc"
+msgstr "Vos données sont protégées par une sécurité avancée."
+
+msgid "FinalCTA"
+msgstr "Commencez dès aujourd'hui"

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Orchestration/">
+    <Project Path="Orchestration/Nivaes.Pailink.Web.AppHost/Nivaes.Pailink.Web.AppHost.csproj" />
+    <Project Path="Orchestration/Nivaes.Pailink.Web.Hosting.AppHost/Nivaes.Pailink.Web.Hosting.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/Sources/">
+    <Project Path="Sources/Nivaes.Pailink.Web.Hosting.DockerTool/Nivaes.Pailink.Web.Hosting.DockerTool.csproj" />
+    <Project Path="Sources/Nivaes.Pailink.Web.Hosting/Nivaes.Pailink.Web.Hosting.csproj" />
+    <Project Path="Sources/Nivaes.Pailink.Web/Nivaes.Pailink.Web.csproj" />
+  </Folder>
+</Solution>

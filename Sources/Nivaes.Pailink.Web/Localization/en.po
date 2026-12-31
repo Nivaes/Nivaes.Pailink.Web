@@ -1,0 +1,47 @@
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Features"
+msgstr "Features"
+
+msgid "Privacy"
+msgstr "Privacy"
+
+msgid "HeroTitle"
+msgstr "Manage everything from one app"
+
+msgid "HeroSubtitle"
+msgstr "Access your platform from web, mobile, or tablet and boost your productivity."
+
+msgid "StartFree"
+msgstr "Start for free"
+
+msgid "WatchDemo"
+msgstr "Watch demo"
+
+msgid "FeaturesTitle"
+msgstr "Main features"
+
+msgid "Feature1Title"
+msgstr "Real-time dashboard"
+
+msgid "Feature1Desc"
+msgstr "Monitor your data instantly from any device."
+
+msgid "Feature2Title"
+msgstr "Automation"
+
+msgid "Feature2Desc"
+msgstr "Reduce repetitive tasks and save time."
+
+msgid "Feature3Title"
+msgstr "Enterprise security"
+
+msgid "Feature3Desc"
+msgstr "Your data is protected with advanced security."
+
+msgid "FinalCTA"
+msgstr "Get started today"

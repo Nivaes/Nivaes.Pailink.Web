@@ -1,0 +1,143 @@
+﻿@inject IViewLocalizer T
+
+@{
+    var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    var path = Context.Request.Path.Value ?? "/";
+
+    // Quitar cultura actual del path
+    var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+    var remainingPath = segments.Length > 1
+        ? "/" + string.Join('/', segments.Skip(1))
+        : "";
+}
+
+<!DOCTYPE html>
+<html lang="@culture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Pailink</title>
+
+    <environment include="Development">
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+        @* <link rel="stylesheet" href="~/css/CookieConsent.css" asp-append-version="true" /> *@
+    </environment>
+
+    <environment exclude="Development">
+        <link rel="stylesheet" href="https://ajax.aspnetcdn.com/ajax/bootstrap/3.3.7/css/bootstrap.min.css"
+              asp-fallback-href="~/lib/bootstrap/dist/css/bootstrap.min.css"
+              asp-fallback-test-class="sr-only" asp-fallback-test-property="position" asp-fallback-test-value="absolute" />
+        <link rel="stylesheet" href="~/css/site.min.css" asp-append-version="true" />
+    </environment>
+
+    <link rel="stylesheet" href="~/Nivaes.Pailink.Web.styles.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+            <div class="container">
+
+                @* <a class="navbar-brand fw-bold"
+                   asp-page="/Index"
+                   asp-route-culture="@culture">
+                    Pailink
+                </a> *@
+                <img src="/img/pailink.svg" class="logo" alt="pailink" />
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div id="mainNav"
+                     class="collapse navbar-collapse">
+
+                    <ul class="navbar-nav me-auto">
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-page="/Index"
+                               asp-route-culture="@culture">
+                                @T["Home"]
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-page="/Privacy"
+                               asp-route-culture="@culture">
+                                @T["Privacy"]
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <!-- Selector idioma -->
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                            @culture.ToUpper()
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-page="@remainingPath"
+                                   asp-route-culture="en">
+                                    English
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-page="@remainingPath"
+                                   asp-route-culture="es">
+                                    Español
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-page="@remainingPath"
+                                   asp-route-culture="fr">
+                                    Français
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main class="py-4">
+            @RenderBody()
+            @await Html.PartialAsync("_CookieConsent")
+        </main>
+    </div>
+
+    <footer class="border-top text-muted text-center py-3">
+        © @DateTime.Now.Year Pailink —
+        <a asp-page="/Privacy" asp-route-culture="@culture">
+            @T["Privacy"]
+        </a>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", false)
+
+</body>
+</html>

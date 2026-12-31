@@ -1,0 +1,18 @@
+{
+  "sdk": {
+    "version": "11.0.101",
+    "rollForward": "latestMajor"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  },
+  "ios": {
+    "version": "26.2"
+  },
+  "maccatalyst": {
+    "version": "26.2"
+  },
+  "tvos": {
+    "version": "26.2"
+  }
+}
