@@ -7,10 +7,10 @@ using OpenTelemetry;
 // the Aspire hosting package automatically adds this namespace.
 namespace Aspire.Hosting;
 
-public static class PailinkWebResourceBuilderExtensions
+public static class PailinkWebResourceBuilder
 {
     private const string ContextPath = "../..";
-    private const string ProjectDir = "Sources/Web/Nivaes.Pailink.Web";
+    private const string ProjectDir = "Sources/Nivaes.Pailink.Web";
     private const string Project = "Nivaes.Pailink.Web.csproj";
     private const string Registry = "docker.io";
     internal const string Image = "nivaes/pailink.web";

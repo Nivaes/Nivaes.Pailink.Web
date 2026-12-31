@@ -1,13 +1,36 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFrameworks>$(_CommonTargets)</TargetFrameworks>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFrameworks>$(_CommonTargets)</TargetFrameworks>
 
-  <ItemGroup>
-    <PackageReference Include="Aspire.Hosting" />
-  </ItemGroup>
+		<AssemblyName>Nivaes.Pailink.Web.Hosting</AssemblyName>
+		<RootNamespace>Nivaes.Pailink.Web.Hosting</RootNamespace>
+
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<PackageId>Nivaes.Pailink.Web.Hosting</PackageId>
+		<Title>Nivaes.Pailink.Web.Hosting</Title>
+
+		<Product>Nivaes.Pailink.Web.Hosting</Product>
+		<Description>Nivaes.Pailink.Web.Hosting.</Description>
+		<PackageTags>Nivaes.Pailink.Web.Hosting</PackageTags>
+		<PackageReadmeFile>Readme.md</PackageReadmeFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Aspire.Hosting" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nivaes.Pailink.Web.Hosting.ImageTool" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="Images\icon.png" Pack="true" PackagePath="icon.png" />
+		<None Include="Docs\Readme.md" Pack="true" PackagePath="Readme.md" />
+	</ItemGroup>
 
 </Project>
