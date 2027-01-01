@@ -53,4 +53,4 @@ jobs:
 
     - name: Generate Docker Image
       run: |
-        dotnet run .Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj --configuration Release --no-build --verbosity normal --no-restore -- --tag 0.0.2
+        dotnet run ./Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj --configuration Release --no-build --verbosity normal --no-restore -- --tag 0.0.2
