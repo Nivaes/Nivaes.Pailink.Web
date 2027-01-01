@@ -41,10 +41,6 @@ jobs:
       env:
         NUGET_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
-    - name: Get Version
-      uses: nivaes/version-pack@v3
-      id: version_pack
-
     - name: Restore Dependencies
       run: |
           dotnet restore
@@ -58,4 +54,3 @@ jobs:
     - name: Generate Docker Image
       run: |
         dotnet run Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj --configuration Release --no-build --verbosity normal --no-restore -- --tag 0.0.2
-         
