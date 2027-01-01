@@ -49,16 +49,18 @@ public class Program
             .AddViewLocalization()
             .AddRazorPagesOptions(options =>
             {
-                 // 👉 Hace que TODAS las páginas tengan /{culture}/...
-                 options.Conventions.AddFolderRouteModelConvention("/", model =>
-                 {
-                     foreach (var selector in model.Selectors)
-                     {
-                         selector.AttributeRouteModel?.Template =
-                             "{culture:regex(^en|es|fr$)}/" +
-                             selector.AttributeRouteModel.Template;
-                     }
-                 });
+                var culturePrefix = "{culture:regex(^(" + string.Join("|", cultures) + ")$)}/";
+                options.Conventions.AddFolderRouteModelConvention("/", model =>
+                {
+                    foreach (var selector in model.Selectors)
+                    {
+                        if (selector.AttributeRouteModel is { } route)
+                            route.Template = culturePrefix + route.Template;
+                    }
+                });
+
+                // UseExceptionHandler necesita una ruta sin prefijo de idioma.
+                options.Conventions.AddPageRoute("/Error", "/Error");
             });
 
         var app = builder.Build();
@@ -81,13 +83,7 @@ public class Program
 
         app.Use(async (context, next) =>
         {
-            var path = context.Request.Path.Value ?? "";
-
-            // Si ya tiene cultura en la URL → no hacer nada
-            var hasCulture = cultures.Any(c =>
-                path.StartsWith($"/{c}", StringComparison.OrdinalIgnoreCase));
-
-            if (!hasCulture && path == "/")
+            if (context.Request.Path == "/")
             {
                 // Cultura detectada por RequestLocalization
                 var cultureFeature = context.Features
@@ -99,7 +95,7 @@ public class Program
                 if (browserCulture == null || !cultures.Contains(browserCulture))
                     browserCulture = cultures[0];
 
-                context.Response.Redirect($"/{browserCulture}");
+                context.Response.Redirect($"{context.Request.PathBase}/{browserCulture}");
                 return;
             }
 

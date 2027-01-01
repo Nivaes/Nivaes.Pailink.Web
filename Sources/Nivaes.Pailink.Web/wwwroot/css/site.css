@@ -32,8 +32,8 @@ body {
 
 .devices {
     position: relative;
-    width: 600px;
-    height: 420px;
+    width: min(100%, 600px);
+    aspect-ratio: 600 / 480;
 }
 
 .device {
@@ -43,24 +43,24 @@ body {
 }
 
 .laptop {
-    width: 520px;
+    width: 86.667%;
     left: 0;
-    top: 40px;
+    top: 8.333%;
     z-index: 1;
 }
 
 .tablet {
-    width: 260px;
-    left: 320px;
-    top: 80px;
+    width: 43.333%;
+    left: 53.333%;
+    top: 16.667%;
     z-index: 2;
     transform: rotate(-8deg);
 }
 
 .phone {
-    width: 160px;
-    left: 420px;
-    top: 160px;
+    width: 26.667%;
+    left: 70%;
+    top: 33.333%;
     z-index: 3;
     transform: rotate(8deg);
 }
@@ -72,9 +72,6 @@ body {
     .hero {
         flex-direction: column;
         text-align: center;
-    }
-
-    .devices {
-        transform: scale(.8);
+        padding: 32px 0;
     }
 }
