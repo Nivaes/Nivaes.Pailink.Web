@@ -46,11 +46,16 @@ jobs:
           dotnet restore
 
     - name: Build
-      run: dotnet build --configuration Release --no-restore
+      run: dotnet build --no-restore
 
     - name: Test
-      run: dotnet test --configuration Release --no-build --verbosity normal --no-restore --no-build
+      run: dotnet test --no-build --verbosity normal --no-restore --no-build
 
     - name: Generate Docker Image
       run: |
-        dotnet run --project ./Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj --configuration Release --no-build --verbosity normal --no-restore -- --tag 0.0.2
+        dotnet run \
+           --project ./Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj \
+           --no-build \
+           --verbosity normal \
+           --no-restore \
+           -- --tag 0.0.2
