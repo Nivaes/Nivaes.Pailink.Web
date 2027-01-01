@@ -68,8 +68,6 @@ jobs:
            --no-restore \
            -- --tag ${{ steps.version_pack.outputs.version-pack }}
 
-               - name: Generate Docker Image
-
     - name: Build Docker Image
       run: |
         docker build \
