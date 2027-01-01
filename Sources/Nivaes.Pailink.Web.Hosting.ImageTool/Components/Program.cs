@@ -1,6 +1,9 @@
 ﻿using System.Text.Json;
+using Aspire.Hosting.Publishing;
 using CommandLine;
+using Google.Protobuf.WellKnownTypes;
 using Microsoft.Extensions.DependencyInjection;
+using YamlDotNet.Core.Tokens;
 
 internal static class Program
 {
@@ -44,58 +47,29 @@ internal static class Program
 
         var projectWeb = builder.GenerateImage("web", options);
 
+        var build = projectWeb.Resource.Annotations.OfType<DockerfileBuildAnnotation>().Single();
+
+        var generate = build.DockerfileFactory ?? throw new InvalidOperationException("Falta WithDockerfileBuilder para www.");
+
+        await using var services = builder.Services.BuildServiceProvider();
+
+        var text = await generate(new DockerfileFactoryContext
+        {
+            Resource = projectWeb.Resource,
+            Services = services,
+            CancellationToken = CancellationToken.None
+        });
+
+        if (string.IsNullOrWhiteSpace(text))
+            throw new InvalidOperationException("Dockerfile empty.");
+
+        await File.WriteAllTextAsync("Dockerfile", text);
+
+        Console.WriteLine($"Create image {options.Image}:{options.Tag}");
+
         await using var app = builder.Build();
 
-        var loggerService = app.Services
-            .GetRequiredService<ResourceLoggerService>();
-
-        var notificationService = app.Services
-            .GetRequiredService<ResourceNotificationService>();
-
-        var logsTask = WatchLogsAsync(
-            notificationService,
-            loggerService,
-            projectWeb.Resource,
-            cts.Token);
-
-        try
-        {
-            await app.StartAsync(cts.Token);
-
-            await notificationService.WaitForResourceAsync(
-                projectWeb.Resource.Name,
-                KnownResourceStates.Running,
-                cts.Token);
-
-            // Esperar a que la aplicación esté preparada.
-            await notificationService.WaitForResourceHealthyAsync(
-                projectWeb.Resource.Name,
-                cts.Token);
-
-            Console.WriteLine($"Created image {options.Image}:{options.Tag}");
-
-            return 0;
-        }
-        finally
-        {
-            try
-            {
-                // Detener Aspire mientras seguimos capturando logs.
-                await app.StopAsync();
-            }
-            finally
-            {
-                await cts.CancelAsync();
-
-                try
-                {
-                    await logsTask;
-                }
-                catch (OperationCanceledException)
-                {
-                }
-            }            
-        }
+        return 0;
     }
 
     private static async Task WatchLogsAsync(
