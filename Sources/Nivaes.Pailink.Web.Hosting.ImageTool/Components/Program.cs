@@ -1,18 +1,16 @@
 ﻿using System.Text.Json;
-using Aspire.Hosting;
-using Aspire.Hosting.ApplicationModel;
-using Aspire.Hosting.Docker.Resources.ServiceNodes;
-using Google.Protobuf.WellKnownTypes;
 using Microsoft.Extensions.DependencyInjection;
+
 internal static class Program
 {
     private const string ContextPath = "../..";
     private const string ProjectDir = "Sources/Nivaes.Pailink.Web";
     private const string Project = "Nivaes.Pailink.Web.csproj";
     private const string Registry = "docker.io";
+
     internal const string Image = "nivaes/pailink.web";
+
     private const string Tag = "0.0.1";
-    //private const string Tag = "latest";
 
     static async Task Main(string[] args)
     {
@@ -20,7 +18,7 @@ internal static class Program
 
         var builder = DistributedApplication.CreateBuilder(args);
 
-        var web = builder.GenerateImage("web");
+        var projectWeb = builder.GenerateImage("web");
 
         await using var app = builder.Build();
 
@@ -31,8 +29,9 @@ internal static class Program
             .GetRequiredService<ResourceNotificationService>();
 
         var logsTask = WatchLogsAsync(
+            notificationService,
             loggerService,
-            web.Resource.Name,
+            projectWeb.Resource,
             cts.Token);
 
         try
@@ -40,30 +39,81 @@ internal static class Program
             await app.StartAsync(cts.Token);
 
             await notificationService.WaitForResourceAsync(
-                web.Resource.Name,
+                projectWeb.Resource.Name,
                 KnownResourceStates.Running,
                 cts.Token);
 
-            Console.WriteLine($"Create image {Image}:{Tag}");
+            // Esperar a que la aplicación esté preparada.
+            await notificationService.WaitForResourceHealthyAsync(
+                projectWeb.Resource.Name,
+                cts.Token);
+
+            Console.WriteLine($"Created image {Image}:{Tag}");
         }
         finally
         {
-            await cts.CancelAsync();
-
             try
             {
-                await logsTask;
+                // Detener Aspire mientras seguimos capturando logs.
+                await app.StopAsync();
             }
-            catch (OperationCanceledException)
+            finally
             {
-            }
+                await cts.CancelAsync();
 
-            await app.StopAsync();
+                try
+                {
+                    await logsTask;
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }
         }
     }
 
-    private static DockerfileBaseImageAnnotation Images(IResource resource) =>
-       resource.Annotations.OfType<DockerfileBaseImageAnnotation>().Last();
+    private static async Task WatchLogsAsync(
+        ResourceNotificationService notificationService,
+        ResourceLoggerService loggerService,
+        IResource resource,
+        CancellationToken cancellationToken)
+    {
+        await foreach (var notification in notificationService
+            .WatchAsync(cancellationToken))
+        {
+            if (notification.Resource.Name != resource.Name)
+                continue;
+
+            var resourceId = notification.ResourceId;
+
+            await foreach (var batch in loggerService
+                .WatchAsync(resourceId)
+                .WithCancellation(cancellationToken))
+            {
+                foreach (var log in batch)
+                {
+                    if (log.IsErrorMessage)
+                    {
+                        Console.Error.WriteColor("ImageTool:", ConsoleColor.Red);
+                        Console.Error.WriteLine(log.Content);
+                    }
+                    else
+                    {
+                        Console.Out.WriteColor("ImageTool:", ConsoleColor.Green);
+                        Console.Out.WriteLine(log.Content);
+                    }
+                }
+            }
+
+            break;
+        }
+    }
+
+    private static DockerfileBaseImageAnnotation Images(
+        IResource resource) =>
+        resource.Annotations
+            .OfType<DockerfileBaseImageAnnotation>()
+            .Last();
 
     [AspireExport]
     private static IResourceBuilder<PailinkWebResource> GenerateImage(
@@ -73,6 +123,7 @@ internal static class Program
         int? httpsPort = null)
     {
         var imageVersion = GetSdkVersion(builder);
+
         var sdkVersion = imageVersion.ToString(2);
         var runtimeVersion = imageVersion.ToString(2);
 
@@ -80,27 +131,35 @@ internal static class Program
 
         var resourceBuilder = builder.AddResource(resource)
             .WithImage(Image)
-               
-            .WithDockerfileBaseImage(
-                //buildImage: $"mcr.microsoft.com/dotnet/sdk:{sdkVersion}-alpine",
-                //runtimeImage: $"mcr.microsoft.com/dotnet/aspnet:{runtimeVersion}-alpine")
-                buildImage: $"mcr.microsoft.com/dotnet/sdk:{sdkVersion}",
-                runtimeImage: $"mcr.microsoft.com/dotnet/aspnet:{runtimeVersion}")
 
-            .WithDockerfileBuilder("../..", context =>
+            .WithDockerfileBaseImage(
+                buildImage:
+                    $"mcr.microsoft.com/dotnet/sdk:{sdkVersion}",
+                runtimeImage:
+                    $"mcr.microsoft.com/dotnet/aspnet:{runtimeVersion}")
+
+            .WithDockerfileBuilder(ContextPath, context =>
             {
                 var images = Images(context.Resource);
                 var docker = context.Builder;
 
                 // BASE
-                docker.From(images.RuntimeImage ?? throw new Exception("Runtime image not define"), "base")
+                docker.From(
+                        images.RuntimeImage
+                            ?? throw new Exception(
+                                "Runtime image not defined"),
+                        "base")
                     .User("$APP_UID")
                     .WorkDir("/app")
                     .Expose(8080)
                     .Expose(8081);
 
                 // BUILD
-                docker.From(images.BuildImage ?? throw new Exception("Build image not define"), "build")
+                docker.From(
+                        images.BuildImage
+                            ?? throw new Exception(
+                                "Build image not defined"),
+                        "build")
                     .Arg("BUILD_CONFIGURATION", "Release")
                     .WorkDir("/src")
                     .Copy("Directory.Packages.props", ".")
@@ -110,12 +169,17 @@ internal static class Program
                     .Run($"dotnet restore ./{ProjectDir}/{Project}")
                     .Copy(".", ".")
                     .WorkDir($"/src/{ProjectDir}")
-                    .Run($"dotnet build ./{Project} -c $BUILD_CONFIGURATION -o /app/build");
+                    .Run(
+                        $"dotnet build ./{Project} " +
+                        "-c $BUILD_CONFIGURATION -o /app/build");
 
                 // PUBLISH
                 docker.From("build", "publish")
                     .Arg("BUILD_CONFIGURATION", "Release")
-                    .Run($"dotnet publish ./{Project} -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false");
+                    .Run(
+                        $"dotnet publish ./{Project} " +
+                        "-c $BUILD_CONFIGURATION " +
+                        "-o /app/publish /p:UseAppHost=false");
 
                 // FINAL
                 docker.From("base", "final")
@@ -154,18 +218,22 @@ internal static class Program
             .GetProperty("sdk")
             .GetProperty("version")
             .GetString()
-             ?? throw new InvalidOperationException("SDK version not found.");
+            ?? throw new InvalidOperationException(
+                "SDK version not found.");
 
-        return Version.Parse(version!);
+        return Version.Parse(version.Split('-')[0]);
     }
 
     private static string FindGlobalJson()
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        var directory = new DirectoryInfo(
+            AppContext.BaseDirectory);
 
         while (directory is not null)
         {
-            var path = Path.Combine(directory.FullName, "global.json");
+            var path = Path.Combine(
+                directory.FullName,
+                "global.json");
 
             if (File.Exists(path))
                 return path;
@@ -173,22 +241,24 @@ internal static class Program
             directory = directory.Parent;
         }
 
-        throw new FileNotFoundException("File global.json not found.");
+        throw new FileNotFoundException(
+            "File global.json not found.");
     }
 
-    private static async Task WatchLogsAsync(
-        ResourceLoggerService loggerService,
-        string resourceName,
-        CancellationToken cancellationToken)
+    private static void WriteColor(this TextWriter writer,
+            string message,
+            ConsoleColor color)
     {
-        await foreach (var batch in loggerService
-            .WatchAsync(resourceName)
-            .WithCancellation(cancellationToken))
+        var previousColor = Console.ForegroundColor;
+
+        try
         {
-            foreach (var log in batch)
-            {
-                Console.WriteLine(log.Content);
-            }
+            Console.ForegroundColor = color;
+            Console.Write(message);
+        }
+        finally
+        {
+            Console.ForegroundColor = previousColor;
         }
     }
 }
