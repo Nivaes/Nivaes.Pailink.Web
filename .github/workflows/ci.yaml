@@ -17,3 +17,45 @@ on:
 jobs:
   build:
     uses: Nivaes/Nivaes.Workflows/.github/workflows/basic_lib_ci.yaml@develop
+
+  build_image:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Dump GitHub context
+      env:
+        GITHUB_CONTEXT: ${{ toJson(github) }}
+      run: echo "$GITHUB_CONTEXT"
+
+    - name: Checkout
+      uses: actions/checkout@v5
+      with:
+          fetch-depth: 0
+
+    - name: Setup .NET Core
+      uses: actions/setup-dotnet@v5
+      with:
+        global-json-file: ./global.json
+        source-url: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+      env:
+        NUGET_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+    - name: Get Version
+      uses: nivaes/version-pack@v3
+      id: version_pack
+
+    - name: Restore Dependencies
+      run: |
+          dotnet restore
+
+    - name: Build
+      run: dotnet build --configuration Release -p:Version=${{ steps.version_pack.outputs.version-pack }} --no-restore
+
+    - name: Test
+      run: dotnet test --configuration Release --no-build --verbosity normal --no-restore --no-build
+
+    - name: Generate Docker Image
+      run: |
+        dotnet run Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj --configuration Release --no-build --verbosity normal --no-restore -- --tag 0.0.2
+         

@@ -2,21 +2,22 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>$(_CommonTargets)</TargetFrameworks>
-
 		<AssemblyName>Nivaes.Pailink.Web.Hosting</AssemblyName>
 		<RootNamespace>Nivaes.Pailink.Web.Hosting</RootNamespace>
 
+		<IsPackable>true</IsPackable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
 	<PropertyGroup>
 		<PackageId>Nivaes.Pailink.Web.Hosting</PackageId>
+		<PackageReadmeFile>Readme.md</PackageReadmeFile>
 		<Title>Nivaes.Pailink.Web.Hosting</Title>
 
 		<Product>Nivaes.Pailink.Web.Hosting</Product>
-		<Description>Nivaes.Pailink.Web.Hosting.</Description>
-		<PackageTags>Nivaes.Pailink.Web.Hosting</PackageTags>
+		<Description>Pailink Web Hosting.</Description>
+		<PackageTags>Pailink, Web, Hosting</PackageTags>
 		<PackageReadmeFile>Readme.md</PackageReadmeFile>
 	</PropertyGroup>
 

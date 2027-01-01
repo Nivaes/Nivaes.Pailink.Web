@@ -2,9 +2,27 @@ name: Build Release
 
 on:
   workflow_dispatch:
+    inputs:
+      prerelease:
+        description: "Prerelease identifier"
+        type: choice
+        required: false
+        options:
+          - ""
+          - Alpha
+          - Beta
+          - RC  
+          - Release
+        default: ""
 
 jobs:
   build_release:
+    uses: Nivaes/Nivaes.Workflows/.github/workflows/basic_lib_build_release.yaml@develop
+    with:
+      prerelease: ${{ github.event.inputs.prerelease }} 
+
+  
+  build_image:
 
     runs-on: ubuntu-latest
 
@@ -41,23 +59,27 @@ jobs:
     - name: Test
       run: dotnet test --configuration Release --no-build --verbosity normal --no-restore --no-build
 
-    - name: Pack
-      if: github.event_name == 'push' || (github.event_name != 'pull_request')
-      run: dotnet pack --configuration Release --no-build --verbosity normal --output ./Artifacts/ -p:Version=${{ steps.version_pack.outputs.version-pack }} --no-restore
-
-    - name: Remove SourceGenerator symbols
+    - name: Generate Docker Image
       run: |
-        rm -f ./Artifacts/*.SourceGenerator.*.snupkg
+        dotnet run Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj --configuration Release --no-build --verbosity normal --no-restore -- --tag ${{ steps.version_pack.outputs.version-pack }}
+                             
+    # - name: Pack
+    #   if: github.event_name == 'push' || (github.event_name != 'pull_request')
+    #   run: dotnet pack --configuration Release --no-build --verbosity normal --output ./Artifacts/ -p:Version=${{ steps.version_pack.outputs.version-pack }} --no-restore
 
-    - name: Create Release
-      id: create_release
-      uses: softprops/action-gh-release@v3
-      with:
-        tag_name: ${{ steps.version_pack.outputs.version-release }}
-        name: "Release ${{ steps.version_pack.outputs.version-number }}"
-        body: |
-          Automatic release generated from GitHub Actions.
-        draft: true
-        prerelease: false
-        files: |
-          ./Artifacts/*.{nupkg,snupkg}
+    # - name: Remove SourceGenerator symbols
+    #   run: |
+    #     rm -f ./Artifacts/*.SourceGenerator.*.snupkg
+
+    # - name: Create Release
+    #   id: create_release
+    #   uses: softprops/action-gh-release@v3
+    #   with:
+    #     tag_name: ${{ steps.version_pack.outputs.version-release }}
+    #     name: "Release ${{ steps.version_pack.outputs.version-number }}"
+    #     body: |
+    #       Automatic release generated from GitHub Actions.
+    #     draft: true
+    #     prerelease: false
+    #     files: |
+    #       ./Artifacts/*.{nupkg,snupkg}

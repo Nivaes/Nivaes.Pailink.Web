@@ -2,11 +2,12 @@
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>$(_CommonTargets)</TargetFramework>
+		<TargetFramework>$(_CommonTarget)</TargetFramework>
 
 		<AssemblyName>Nivaes.Pailink.Web.Hosting.ImageTool</AssemblyName>
 		<RootNamespace>Nivaes.Pailink.Web.Hosting.ImageTool</RootNamespace>
-		
+
+		<IsPackable>false</IsPackable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
