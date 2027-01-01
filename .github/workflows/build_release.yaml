@@ -54,32 +54,16 @@ jobs:
           dotnet restore
 
     - name: Build
-      run: dotnet build --configuration Release -p:Version=${{ steps.version_pack.outputs.version-pack }} --no-restore
+      run: dotnet build -p:Version=${{ steps.version_pack.outputs.version-pack }} --no-restore
 
     - name: Test
-      run: dotnet test --configuration Release --no-build --verbosity normal --no-restore --no-build
-
+      run: dotnet test --no-build --verbosity normal --no-restore --no-build
+   
     - name: Generate Docker Image
       run: |
-        dotnet run Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj --configuration Release --no-build --verbosity normal --no-restore -- --tag ${{ steps.version_pack.outputs.version-pack }}
-                             
-    # - name: Pack
-    #   if: github.event_name == 'push' || (github.event_name != 'pull_request')
-    #   run: dotnet pack --configuration Release --no-build --verbosity normal --output ./Artifacts/ -p:Version=${{ steps.version_pack.outputs.version-pack }} --no-restore
-
-    # - name: Remove SourceGenerator symbols
-    #   run: |
-    #     rm -f ./Artifacts/*.SourceGenerator.*.snupkg
-
-    # - name: Create Release
-    #   id: create_release
-    #   uses: softprops/action-gh-release@v3
-    #   with:
-    #     tag_name: ${{ steps.version_pack.outputs.version-release }}
-    #     name: "Release ${{ steps.version_pack.outputs.version-number }}"
-    #     body: |
-    #       Automatic release generated from GitHub Actions.
-    #     draft: true
-    #     prerelease: false
-    #     files: |
-    #       ./Artifacts/*.{nupkg,snupkg}
+        dotnet run \
+           --project ./Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj \
+           --no-build \
+           --verbosity normal \
+           --no-restore \
+           -- --tag 0.0.2
