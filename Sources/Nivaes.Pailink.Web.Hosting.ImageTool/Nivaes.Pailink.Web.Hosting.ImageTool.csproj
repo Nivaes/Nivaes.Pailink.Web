@@ -15,6 +15,7 @@
 	<ItemGroup>
 		<PackageReference Include="Aspire.Hosting.AppHost" />
 		<PackageReference Include="Aspire.Hosting.Docker" />
+		<PackageReference Include="CommandLineParser" />
 	</ItemGroup>
 
 	<ItemGroup>

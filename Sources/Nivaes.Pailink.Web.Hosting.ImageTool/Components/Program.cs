@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using CommandLine;
 using Microsoft.Extensions.DependencyInjection;
 
 internal static class Program
@@ -8,17 +9,40 @@ internal static class Program
     private const string Project = "Nivaes.Pailink.Web.csproj";
     private const string Registry = "docker.io";
 
-    internal const string Image = "nivaes/pailink.web";
+    public class Options
+    {
+        [Option('n', "name", Required = false, HelpText = "Name of image.", Default = "nivaes/pailink.web")]
+        public string? Image { get; set;}
 
-    private const string Tag = "0.0.1";
+        [Option('t', "tag", Required = false, HelpText = "Tag of image.", Default = "0.0.1")]
+        public string? Tag { get; set; }
 
-    static async Task Main(string[] args)
+        [Option('l', "latest", Required = false, HelpText = "Generate latest version.", Default = false)]
+        public bool Latest { get; set; }
+
+        [Option("httpport", Required = false, HelpText = "Port of http of image.")]
+        public int? HttpPort { get; set; }
+
+        [Option("httpsport", Required = false, HelpText = "Port of http of image.")]
+        public int? HttpsPort { get; set; }
+    }
+
+    static async Task<int> Main(string[] args)
+    {
+
+        return await CommandLine.Parser.Default.ParseArguments<Options>(args)
+            .MapResult(
+              async (Options options) => await Build(options),
+              errs => Task.FromResult(1));
+    }
+
+    static async Task<int> Build(Options options)
     {
         using var cts = new CancellationTokenSource();
 
-        var builder = DistributedApplication.CreateBuilder(args);
+        var builder = DistributedApplication.CreateBuilder();
 
-        var projectWeb = builder.GenerateImage("web");
+        var projectWeb = builder.GenerateImage("web", options);
 
         await using var app = builder.Build();
 
@@ -48,7 +72,9 @@ internal static class Program
                 projectWeb.Resource.Name,
                 cts.Token);
 
-            Console.WriteLine($"Created image {Image}:{Tag}");
+            Console.WriteLine($"Created image {options.Image}:{options.Tag}");
+
+            return 0;
         }
         finally
         {
@@ -68,7 +94,7 @@ internal static class Program
                 catch (OperationCanceledException)
                 {
                 }
-            }
+            }            
         }
     }
 
@@ -119,8 +145,7 @@ internal static class Program
     private static IResourceBuilder<PailinkWebResource> GenerateImage(
         this IDistributedApplicationBuilder builder,
         [ResourceName] string name,
-        int? httpPort = null,
-        int? httpsPort = null)
+        Options options)
     {
         var imageVersion = GetSdkVersion(builder);
 
@@ -130,7 +155,7 @@ internal static class Program
         var resource = new PailinkWebResource(name);
 
         var resourceBuilder = builder.AddResource(resource)
-            .WithImage(Image)
+            .WithImage(options.Image!)
 
             .WithDockerfileBaseImage(
                 buildImage:
@@ -189,19 +214,19 @@ internal static class Program
             })
             .WithHttpEndpoint(
                 targetPort: 8080,
-                port: httpPort,
+                port: options.HttpPort,
                 name: PailinkWebResource.HttpEndpointName)
             .WithHttpsEndpoint(
                 targetPort: 8081,
-                port: httpsPort,
+                port: options.HttpsPort,
                 name: PailinkWebResource.HttpsEndpointName);
 
         var dockerfile = resourceBuilder.Resource.Annotations
             .OfType<DockerfileBuildAnnotation>()
             .Single();
 
-        dockerfile.ImageName = Image;
-        dockerfile.ImageTag = Tag;
+        dockerfile.ImageName = options.Image;
+        dockerfile.ImageTag = options.Tag;
 
         return resourceBuilder;
     }
