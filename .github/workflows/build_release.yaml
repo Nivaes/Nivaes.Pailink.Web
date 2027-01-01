@@ -78,3 +78,14 @@ jobs:
         --tag nivaes/pailink.web:latest \
         --file ./Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Dockerfile \
         .
+
+    - name: Save Docker Image
+      run: |
+        docker image save \
+          --output nivaes.pailink.web.${{ steps.version_pack.outputs.version-pack }}.tar nivaes/pailink.web:${{ steps.version_pack.outputs.version-pack }}
+
+    - name: Upload Docker image
+      uses: actions/upload-artifact@v4
+      with:
+        name: nivaes.pailink.web
+        path: nivaes.pailink.web.${{ steps.version_pack.outputs.version-pack }}.tar
