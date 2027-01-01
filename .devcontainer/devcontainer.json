@@ -1,10 +1,15 @@
 {
-  "name": "Desarrollo .NET 11",
+  "name": "Desarrollo .NET 11 + Docker",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
 
   "features": {
     "ghcr.io/devcontainers/features/dotnet:2": {
       "version": "11.0.101"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "version": "latest",
+      "moby": false,
+      "dockerDashComposeVersion": "latest"
     }
   },
 
@@ -13,12 +18,14 @@
       "extensions": [
         "ms-dotnettools.csharp",
         "ms-dotnettools.csdevkit",
-        "ms-dotnettools.vscode-dotnet-runtime"
+        "ms-dotnettools.vscode-dotnet-runtime",
+        "ms-azuretools.vscode-containers",
+        "redhat.vscode-yaml"
       ]
     }
   },
 
-  "forwardPorts": [ 5000, 5001 ],
+  "forwardPorts": [ 5000, 5001,  8080, 8081 ],
 
-  "postCreateCommand": "dotnet --info && dotnet restore"
+  "postCreateCommand": "dotnet --info && dotnet restore && docker --version && docker compose version"
 }
