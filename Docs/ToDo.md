@@ -1,0 +1,1 @@
+- Configurar el https dentro del docker. Posiblemente no haga falta, si se usa un proxy inverso.
