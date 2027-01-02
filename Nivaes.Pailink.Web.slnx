@@ -5,7 +5,6 @@
   </Folder>
   <Folder Name="/Sources/">
     <Project Path="Sources/Nivaes.Pailink.Web.AspNetCore.Services/Nivaes.Pailink.Web.AspNetCore.Services.csproj" />
-    <Project Path="Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj" />
     <Project Path="Sources/Nivaes.Pailink.Web.Hosting/Nivaes.Pailink.Web.Hosting.csproj" />
     <Project Path="Sources/Nivaes.Pailink.Web.IntegrationTest/Nivaes.Pailink.Web.IntegrationTest.csproj" Id="449465d4-fd9e-4f04-861e-ea0ccfca29da" />
     <Project Path="Sources/Nivaes.Pailink.Web/Nivaes.Pailink.Web.csproj" />

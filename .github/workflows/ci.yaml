@@ -51,20 +51,11 @@ jobs:
     - name: Test
       run: dotnet test --no-build --verbosity normal --no-restore --no-build
 
-    - name: Generate Docker Image
-      run: |
-        dotnet run \
-           --project ./Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Nivaes.Pailink.Web.Hosting.ImageTool.csproj \
-           --no-build \
-           --verbosity normal \
-           --no-restore \
-           -- --tag 0.0.2
-
     - name: Build Docker Image
       run: |
         docker build \
         --progress=plain \
-        --tag nivaes/pailink.web:0.0.2 \
+        --tag nivaes/pailink.web:debug \
         --tag nivaes/pailink.web:latest \
-        --file ./Sources/Nivaes.Pailink.Web.Hosting.ImageTool/Dockerfile \
+        --file ./Sources/Nivaes.Pailink.Web/Dockerfile \
         .

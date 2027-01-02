@@ -83,7 +83,7 @@ jobs:
           --output nivaes.pailink.web.${{ steps.version_pack.outputs.version-pack }}.tar nivaes/pailink.web:${{ steps.version_pack.outputs.version-pack }}
 
     - name: Upload Docker image
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: nivaes.pailink.web
-        path: nivaes.pailink.web.${{ steps.version_pack.outputs.version-pack }}.tar
+        path: nivaes.pailink.web.${{ steps.version_pack.outputs.version-pack }}.image.tar
