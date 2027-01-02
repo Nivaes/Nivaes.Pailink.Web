@@ -15,8 +15,8 @@ on:
     - '**/*.sln'
 
 jobs:
-  build:
-    uses: Nivaes/Nivaes.Workflows/.github/workflows/basic_lib_ci.yaml@develop
+  # build:
+  #   uses: Nivaes/Nivaes.Workflows/.github/workflows/basic_lib_ci.yaml@develop
 
   build_image:
 
@@ -29,27 +29,32 @@ jobs:
       run: echo "$GITHUB_CONTEXT"
 
     - name: Checkout
-      uses: actions/checkout@v5
-      with:
-          fetch-depth: 0
+      uses: actions/checkout@v7
 
     - name: Setup .NET Core
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         global-json-file: ./global.json
         source-url: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
       env:
         NUGET_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
+    - name: Trust ASP.NET Core HTTPS certificate
+      run: |
+        export SSL_CERT_DIR="$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs"
+        dotnet dev-certs https --clean
+        dotnet dev-certs https --trust
+        echo "SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs" >> "$GITHUB_ENV"
+
     - name: Restore Dependencies
       run: |
           dotnet restore
 
     - name: Build
-      run: dotnet build --no-restore
+      run: dotnet build --configuration Release --no-restore
 
     - name: Test
-      run: dotnet test --no-build --verbosity normal --no-restore --no-build
+      run: dotnet test --configuration Release --no-build --no-restore --verbosity normal /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
 
     - name: Build Docker Image
       run: |
